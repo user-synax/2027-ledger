@@ -1,55 +1,117 @@
-# The 2027 Ledger — a year in days
+<div align="center">
 
-A private tracker for 2027. There is no account. Your data stays in your browser.
+<img src="icon-192.png" width="96" height="96" alt="The 2027 Ledger app icon">
 
-## Open it
+# The 2027 Ledger
 
-Keep all files in this folder together.
+**A quiet, private tracker for 2027.**
 
-**Simple way:** open `index.html` in your browser (Chrome, Edge, Firefox, or Safari).
+Habits, mood, notes, goals, and weekly reviews — all in one calm place.
 
-## Install it as an app
+[![Open the app](https://img.shields.io/badge/open_the_app-now-173f34?style=for-the-badge)](https://the-2027-ledger-tkgbpz-preview.freebuff.site/)
+[![Offline ready](https://img.shields.io/badge/offline-ready-173f34?style=for-the-badge)](#install-as-an-app)
+[![No account](https://img.shields.io/badge/no_account-required-7fb896?style=for-the-badge)](#your-data-stays-yours)
+[![Installable app](https://img.shields.io/badge/installable-app-e3b563?style=for-the-badge)](#install-as-an-app)
 
-No Python is needed.
+</div>
 
-1. Open the web version: https://the-2027-ledger-tkgbpz-preview.freebuff.site/
-2. In the app, go to **Settings → Install as app → Install app**.
-3. In Safari on iPhone or iPad, use **Share → Add to Home Screen**.
-4. The app then opens in its own window and works offline.
+---
 
-If you do not see **Install app**, open the browser menu and choose **Install app** in Chrome or Edge, or **Add to Home Screen** in Safari. The install button is not available when a page is opened as a file. Use the web link for the install.
+## ✨ What it is
 
-## What is inside
+The 2027 Ledger is a small web app for looking back on your year. Tick a habit, add a mood and a note, and watch your year fill in as a heatmap.
 
-- **Overview:** year heatmap, today's habits, mood, note, streaks, and year stats.
-- **Calendar:** a calendar for each month, with notes listed beside it.
-- **Goals:** a short list of big aims for 2027, with a progress slider.
-- **Review:** a weekly review page, saved as you type.
-- **Settings:** light, dark, or automatic theme; planning mode for future days; backup and restore; install; erase data.
+It is made for one person: you. There is no sign-up, no feed, and no one else watching.
 
-Starter habits are included. Select a habit in the Streaks card to edit or remove it.
+> **Future days stay locked until they arrive.** Turn on **Planning mode** in Settings when you want to fill days ahead.
 
-## Future days and planning mode
+## 🚀 Open it now
 
-Future days stay locked until they arrive. To fill days ahead (or test the app), turn on **Planning mode** in Settings or from the button on a locked day. Streaks and year stats only count days up to today.
+**Use it in your browser:** [the-2027-ledger-tkgbpz-preview.freebuff.site](https://the-2027-ledger-tkgbpz-preview.freebuff.site/)
 
-Weeks run from Monday to Sunday and are clipped to 2027. Week 1 is 1–3 January; week 53 is 27–31 December.
+**Use it from the files:** open `index.html` in Chrome, Edge, Safari, or Firefox. Keep all files in the same folder.
 
-## Backups
+No Python. No build step. No terminal.
 
-Your data is saved in this browser only. Clearing browser data, using another browser, or moving to another computer will not carry it over.
+## 📲 Install as an app
 
-In **Settings → Backup**, select **Save backup file** to download a `.json` file. Use **Load backup file** to restore it. Keep the file private if your notes are personal.
+1. Open the [web version](https://the-2027-ledger-tkgbpz-preview.freebuff.site/).
+2. Go to **Settings → Install as app → Install app**.
+3. Open **2027 Ledger** from your Start menu, Applications, or home screen.
 
-## Files
+| Browser | Install path |
+| --- | --- |
+| Chrome / Edge | **Settings → Install as app**, or the browser menu → **Install app** |
+| Safari on iPhone / iPad | **Share → Add to Home Screen** |
+| Firefox | Open the web version; use Chrome or Edge for the app install |
+
+After install, the app opens in its own window and works offline.
+
+## 🧭 A look inside
+
+| Section | What it does |
+| --- | --- |
+| **Overview** | A full-year heatmap, today's habits, mood, note, streaks, and year stats. |
+| **Calendar** | A month-by-month calendar with notes listed beside it. |
+| **Goals** | A short list of big aims for 2027, each with a progress slider. |
+| **Review** | A weekly review page that saves as you type. |
+| **Settings** | Light, dark, or automatic theme; planning mode; backup and restore; install; erase data. |
+
+### Small details that matter
+
+- **Starter habits:** Move for 20 minutes, Read 10 pages, and Plan tomorrow. Select a habit in the Streaks card to edit or remove it.
+- **Mood and notes:** Click any day in the heatmap or calendar to open it.
+- **Streaks:** Current and best streaks, plus perfect days and a month-by-month view.
+- **Weeks:** Monday to Sunday, clipped to 2027. Week 1 is 1–3 January; week 53 is 27–31 December.
+- **Planning mode:** Fill future days ahead, backfill a missed day, or test the app. Streaks and year stats only count days up to today.
+
+## 🔒 Your data stays yours
+
+- **No account.** No sign-up, no email, no profile.
+- **No analytics.** No tracking scripts.
+- **No cloud storage.** Your entries stay in the browser on your device.
+- **Backups are yours.** Save a `.json` file from **Settings → Save backup file**. Load it on another browser or computer with **Load backup file**.
+
+> **Keep a backup.** Clearing browser data, using another browser, or moving to another computer will not carry your entries over. A backup is the safe way to move your year.
+
+Your data is stored under the key `ledger-2027-v1` in this browser's local storage.
+
+## 🛠 Built simply
+
+Plain **HTML**, **CSS**, and **JavaScript**. No framework, no package install, no build step.
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The page |
+| `index.html` | The page shell |
 | `styles.css` | The look, including dark mode |
 | `app.js` | All the logic and data saving |
 | `manifest.webmanifest` | Lets the browser install the app |
 | `sw.js` | Keeps the app working offline |
 | `icon-*.png` | App icons |
+| `.nojekyll` | Keeps GitHub Pages from processing the files |
 
-Your data is stored under the key `ledger-2027-v1` in this browser's local storage.
+## 🧪 What has been checked
+
+Tested in a Chrome-based browser with a simulated date in March 2027:
+
+- Habit ticks, the day editor, mood, and notes
+- Streaks, heatmap, calendar, and year stats
+- Planning mode and weekly reviews
+- Goals, theme switching, backup and restore
+- The offline files and the install card
+
+The install card shows **Ready to install**. The actual install and a real file download were not completed in the test browser.
+
+## 🤝 Found a bug?
+
+Open an issue on [GitHub](https://github.com/user-synax/2027-ledger/issues). Please do not paste personal notes or backup files into an issue.
+
+---
+
+<div align="center">
+
+**Made for a calmer 2027.**
+
+[Open the app](https://the-2027-ledger-tkgbpz-preview.freebuff.site/) · [View the code](https://github.com/user-synax/2027-ledger)
+
+</div>
