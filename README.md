@@ -25,6 +25,16 @@ It is made for one person: you. There is no sign-up, no feed, and no one else wa
 
 > **Future days stay locked until they arrive.** Turn on **Planning mode** in Settings when you want to fill days ahead.
 
+## 📸 A look inside
+
+| Overview | Calendar |
+| --- | --- |
+| ![Overview of The 2027 Ledger](screenshots/overview.jpg) | ![Calendar view](screenshots/calendar.jpg) |
+
+<p align="center"><img src="screenshots/review.jpg" alt="Weekly review" width="720"></p>
+
+<p align="center"><em>Screenshots use sample data.</em></p>
+
 ## 🚀 Open it now
 
 **Use it in your browser:** [the-2027-ledger-tkgbpz-preview.freebuff.site](https://the-2027-ledger-tkgbpz-preview.freebuff.site/)
@@ -47,7 +57,7 @@ No Python. No build step. No terminal.
 
 After install, the app opens in its own window and works offline.
 
-## 🧭 A look inside
+## 🧭 A look inside the app
 
 | Section | What it does |
 | --- | --- |
@@ -88,6 +98,7 @@ Plain **HTML**, **CSS**, and **JavaScript**. No framework, no package install, n
 | `manifest.webmanifest` | Lets the browser install the app |
 | `sw.js` | Keeps the app working offline |
 | `icon-*.png` | App icons |
+| `screenshots/` | Real screenshots used in this README |
 | `.nojekyll` | Keeps GitHub Pages from processing the files |
 
 ## 🧪 What has been checked
