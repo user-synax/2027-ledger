@@ -8,7 +8,7 @@
 
 Habits, mood, notes, goals, and weekly reviews — all in one calm place.
 
-[![Open the app](https://img.shields.io/badge/open_the_app-now-173f34?style=for-the-badge)](https://the-2027-ledger-tkgbpz-preview.freebuff.site/)
+[![Open the app](https://img.shields.io/badge/open_the_app-now-173f34?style=for-the-badge)](https://user-synax.github.io/2027-ledger/)
 [![Offline ready](https://img.shields.io/badge/offline-ready-173f34?style=for-the-badge)](#install-as-an-app)
 [![No account](https://img.shields.io/badge/no_account-required-7fb896?style=for-the-badge)](#your-data-stays-yours)
 [![Installable app](https://img.shields.io/badge/installable-app-e3b563?style=for-the-badge)](#install-as-an-app)
@@ -37,7 +37,7 @@ It is made for one person: you. There is no sign-up, no feed, and no one else wa
 
 ## 🚀 Open it now
 
-**Use it in your browser:** [the-2027-ledger-tkgbpz-preview.freebuff.site](https://the-2027-ledger-tkgbpz-preview.freebuff.site/)
+**Use it in your browser:** [the-2027-ledger-tkgbpz-preview.freebuff.site](https://user-synax.github.io/2027-ledger/)
 
 **Use it from the files:** open `index.html` in Chrome, Edge, Safari, or Firefox. Keep all files in the same folder.
 
@@ -45,7 +45,7 @@ No Python. No build step. No terminal.
 
 ## 📲 Install as an app
 
-1. Open the [web version](https://the-2027-ledger-tkgbpz-preview.freebuff.site/).
+1. Open the [web version](https://user-synax.github.io/2027-ledger/).
 2. Go to **Settings → Install as app → Install app**.
 3. Open **2027 Ledger** from your Start menu, Applications, or home screen.
 
@@ -123,6 +123,6 @@ Open an issue on [GitHub](https://github.com/user-synax/2027-ledger/issues). Ple
 
 **Made for a calmer 2027.**
 
-[Open the app](https://the-2027-ledger-tkgbpz-preview.freebuff.site/) · [View the code](https://github.com/user-synax/2027-ledger)
+[Open the app](https://user-synax.github.io/2027-ledger/) · [View the code](https://github.com/user-synax/2027-ledger)
 
 </div>

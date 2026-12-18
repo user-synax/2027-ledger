@@ -8,7 +8,7 @@
   const YEAR_END_KEY = '2027-12-31';
   const TOTAL_DAYS = 365;
   const STORAGE_KEY = 'ledger-2027-v1';
-  const WEB_APP_URL = 'https://the-2027-ledger-tkgbpz-preview.freebuff.site/';
+  const WEB_APP_URL = 'https://user-synax.github.io/2027-ledger/';
   const TAB_IDS = ['overview', 'calendar', 'goals', 'review', 'settings'];
 
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
