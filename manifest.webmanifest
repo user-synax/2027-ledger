@@ -2,7 +2,7 @@
   "id": "./",
   "name": "The 2027 Ledger",
   "short_name": "2027 Ledger",
-  "description": "Track your 2027 with daily habits, a year heatmap, streaks, notes, goals, and weekly reviews. Private and local.",
+  "description": "Track your 2027 with daily habits, a year heatmap, streaks, notes, goals, weekly reviews, and monthly reviews. Private and local.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

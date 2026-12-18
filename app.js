@@ -95,6 +95,7 @@
     const first = addDays(dateFromKey(YEAR_START_KEY), -weekdayIdx(YEAR_START_KEY));
     return Array.from({ length: 53 }, function (_, i) { return keyFromDate(addDays(first, i * 7)); });
   })();
+  const MONTH_KEYS = Array.from({ length: 12 }, function (_, m) { return YEAR + '-' + pad2(m + 1); });
 
   function clampToday() {
     const t = todayKey();
@@ -189,6 +190,7 @@
       days: {},
       goals: [],
       reviews: {},
+      monthReviews: {},
       settings: { theme: 'auto', planning: false, lastBackupAt: null }
     };
   }
@@ -204,6 +206,7 @@
       days: {},
       goals: [],
       reviews: {},
+      monthReviews: {},
       settings: { theme: 'auto', planning: false, lastBackupAt: null }
     };
 
@@ -274,6 +277,16 @@
       if (well.trim() || change.trim() || focus.trim()) s.reviews[k] = { well: well, change: change, focus: focus };
     });
 
+    const rawMonthReviews = safeObj(raw.monthReviews);
+    Object.keys(rawMonthReviews).forEach(function (k) {
+      if (MONTH_KEYS.indexOf(k) < 0) return;
+      const r = safeObj(rawMonthReviews[k]);
+      const well = typeof r.well === 'string' ? r.well.slice(0, 2000) : '';
+      const change = typeof r.change === 'string' ? r.change.slice(0, 2000) : '';
+      const focus = typeof r.focus === 'string' ? r.focus.slice(0, 2000) : '';
+      if (well.trim() || change.trim() || focus.trim()) s.monthReviews[k] = { well: well, change: change, focus: focus };
+    });
+
     return s;
   }
 
@@ -299,11 +312,18 @@
     return clamp(Math.floor((dayNumber(k) - dayNumber(WEEK_STARTS[0])) / 7), 0, 52);
   }
   function defaultReviewIdx() { return weekIndexFromKey(todayKey()); }
+  function defaultMonthReviewIdx() {
+    const t = todayKey();
+    if (t < YEAR_START_KEY) return 0;
+    if (t > YEAR_END_KEY) return 11;
+    return dateFromKey(t).getMonth();
+  }
 
   let state = loadState();
-  const ui = { tab: 'overview', calMonth: 0, reviewIdx: 0 };
+  const ui = { tab: 'overview', calMonth: 0, reviewIdx: 0, reviewMode: 'week', monthReviewIdx: 0 };
   ui.calMonth = defaultCalMonth();
   ui.reviewIdx = defaultReviewIdx();
+  ui.monthReviewIdx = defaultMonthReviewIdx();
 
   /* ============================== Computations ============================== */
 
@@ -475,6 +495,28 @@
   }
   function reviewCount() {
     return Object.keys(state.reviews).filter(function (k) { return reviewHasContent(state.reviews[k]); }).length;
+  }
+  function monthDays(m) {
+    const dim = new Date(YEAR, m + 1, 0).getDate();
+    const out = [];
+    for (let day = 1; day <= dim; day++) out.push(yearKey(m, day));
+    return out;
+  }
+  function monthReviewCount() {
+    const all = state.monthReviews || {};
+    return Object.keys(all).filter(function (k) { return reviewHasContent(all[k]); }).length;
+  }
+  function weeksInMonth(m) {
+    const first = yearKey(m, 1);
+    const last = yearKey(m, new Date(YEAR, m + 1, 0).getDate());
+    const out = [];
+    for (let i = 0; i < 53; i++) {
+      const days = weekDays(i);
+      if (!days.length) continue;
+      if (days[days.length - 1] < first || days[0] > last) continue;
+      out.push(i);
+    }
+    return out;
   }
 
   function scheduleLabel(schedule) {
@@ -1000,7 +1042,7 @@
     if (list) list.innerHTML = recentReviewsHtml();
   }
 
-  function renderReview() {
+  function renderWeekReview() {
     const idx = clamp(Math.round(ui.reviewIdx), 0, 52);
     ui.reviewIdx = idx;
     const week = WEEK_STARTS[idx];
@@ -1071,9 +1113,140 @@
       '<section class="card"><p class="eyebrow">Look back</p><h3 class="card-title ms-title">Recent reviews</h3><div class="recent-list" id="recentReviews">' + recentReviewsHtml() + '</div></section>' +
     '</aside>';
 
-    const head = '<section class="page-head"><div><p class="eyebrow">Weekly review</p><h2 class="page-title">A quiet look back</h2><p class="page-sub">A few minutes each week to notice what worked and choose what comes next. Your words save as you type.</p></div></section>';
+    return '<div class="review-layout">' + reviewCard + side + '</div>';
+  }
 
-    return head + '<div class="review-layout">' + reviewCard + side + '</div>';
+  function recentMonthReviewsHtml() {
+    const all = state.monthReviews || {};
+    const items = [];
+    for (let i = 0; i < 12; i++) {
+      const r = all[MONTH_KEYS[i]];
+      if (reviewHasContent(r)) items.push({ i: i, r: r });
+    }
+    items.sort(function (a, b) { return b.i - a.i; });
+    if (!items.length) {
+      return '<p class="empty-mini">No monthly reviews yet. Write a few lines for this month and it will appear here.</p>';
+    }
+    return items.map(function (item) {
+      const raw = (item.r.focus || '').trim() || (item.r.well || '').trim() || (item.r.change || '').trim();
+      const flat = raw.replace(/\s+/g, ' ');
+      const snippet = esc(flat.slice(0, 110)) + (flat.length > 110 ? '…' : '');
+      return '<button type="button" class="recent-item' + (item.i === ui.monthReviewIdx ? ' active' : '') + '" data-action="open-review-month" data-idx="' + item.i + '">' +
+        '<span class="recent-item-head"><span class="recent-item-title">' + MONTHS[item.i] + '</span><span class="recent-item-range">' + YEAR + '</span></span>' +
+        '<p class="recent-item-snippet">' + snippet + '</p>' +
+      '</button>';
+    }).join('');
+  }
+
+  let monthReviewSavedTimer = null;
+  function markMonthReviewSaved() {
+    const hint = document.getElementById('monthReviewSaveHint');
+    if (!hint) return;
+    hint.textContent = 'Saving…';
+    hint.classList.add('saving');
+    if (monthReviewSavedTimer) clearTimeout(monthReviewSavedTimer);
+    monthReviewSavedTimer = setTimeout(function () {
+      const h = document.getElementById('monthReviewSaveHint');
+      if (h) { h.textContent = 'Saved in this browser'; h.classList.remove('saving'); }
+    }, 450);
+  }
+  function updateMonthReviewSidebar() {
+    const count = monthReviewCount();
+    const c = document.getElementById('monthReviewProgressCount');
+    if (c) c.textContent = count + ' / 12';
+    const f = document.getElementById('monthReviewProgressFill');
+    if (f) f.style.width = Math.round((count / 12) * 100) + '%';
+    const list = document.getElementById('recentMonthReviews');
+    if (list) list.innerHTML = recentMonthReviewsHtml();
+  }
+
+  function renderMonthReview() {
+    const idx = clamp(Math.round(ui.monthReviewIdx), 0, 11);
+    ui.monthReviewIdx = idx;
+    const monthKey = MONTH_KEYS[idx];
+    const days = monthDays(idx);
+    const first = days[0];
+    const last = days[days.length - 1];
+    const today = todayKey();
+    const editable = first <= today || state.settings.planning;
+    const status = today < first ? 'Upcoming' : (today > last ? 'Past month' : 'This month');
+    const statusCls = status === 'This month' ? 'chip-today' : 'chip-neutral';
+    const all = state.monthReviews || {};
+    const rec = all[monthKey] || { well: '', change: '', focus: '' };
+    const ms = monthStats(idx, today);
+    const weeks = weeksInMonth(idx);
+
+    const tiles = weeks.map(function (wi) {
+      const wDays = weekDays(wi).filter(function (k) { return k >= first && k <= last; });
+      let possible = 0, done = 0;
+      wDays.forEach(function (k) {
+        const ds = dayStat(k);
+        possible += ds.total;
+        done += ds.doneCount;
+      });
+      let cls = 'week-day';
+      if (done > 0) cls += ' l' + Math.min(4, Math.ceil((done / Math.max(1, possible)) * 4));
+      else if (wDays.some(function (k) { return k > today; })) cls += ' future';
+      if (wDays.indexOf(today) >= 0) cls += ' today';
+      return '<div class="' + cls + '"><span class="wd-label">Week</span><span class="wd-num">' + (wi + 1) + '</span><span class="wd-frac">' + (done > 0 ? done + '/' + possible : '') + '</span></div>';
+    }).join('');
+
+    const monthChips = '<div class="week-chips">' +
+      '<span class="week-chip"><strong>' + ms.done + '</strong> of ' + ms.possible + ' habits</span>' +
+      '<span class="week-chip"><strong>' + ms.perfect + '</strong> ' + (ms.perfect === 1 ? 'perfect day' : 'perfect days') + '</span>' +
+      '<span class="week-chip"><strong>' + ms.notes + '</strong> ' + (ms.notes === 1 ? 'note' : 'notes') + '</span>' +
+    '</div>';
+
+    const monthOptions = MONTHS.map(function (name, i) {
+      return '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>' + name + ' ' + YEAR + '</option>';
+    }).join('');
+
+    const dis = editable ? '' : ' disabled';
+    const lockBox = editable ? '' : '<div class="review-lock">' + icon('lock', 18) + '<div class="lock-text"><strong>This month is still ahead.</strong>You can write the review when the month begins.</div><button type="button" class="btn btn-secondary btn-sm" data-action="toggle-planning">Turn on planning mode</button></div>';
+
+    const reviewCard = '<section class="card review-card" aria-labelledby="reviewMonthTitle">' +
+      '<div class="review-nav">' +
+        '<button type="button" class="icon-btn" data-action="month-review-prev" aria-label="Previous month"' + (idx === 0 ? ' disabled' : '') + '>' + icon('chevronLeft', 20) + '</button>' +
+        '<div class="review-title-block"><p class="eyebrow">Month ' + (idx + 1) + ' of 12</p><h2 class="review-week-title" id="reviewMonthTitle">' + MONTHS[idx] + '</h2><p class="review-range">' + fmtRange(first, last) + '</p></div>' +
+        '<button type="button" class="icon-btn" data-action="month-review-next" aria-label="Next month"' + (idx === 11 ? ' disabled' : '') + '>' + icon('chevronRight', 20) + '</button>' +
+      '</div>' +
+      '<div class="review-subnav"><span class="chip ' + statusCls + '">' + status + '</span>' +
+        '<label class="week-select"><span>Jump to month</span><select id="monthReviewSelect" aria-label="Jump to month">' + monthOptions + '</select></label>' +
+      '</div>' +
+      lockBox +
+      '<div class="week-glance">' +
+        '<div class="week-strip" style="grid-template-columns:repeat(auto-fit, minmax(58px, 1fr))">' + tiles + '</div>' +
+        monthChips +
+      '</div>' +
+      '<div class="review-form">' +
+        '<div class="review-field"><label for="monthRevWell"><span class="rev-num">01</span>What went well this month?</label><textarea id="monthRevWell" class="textarea" data-month-review-field="well" rows="3" maxlength="2000" placeholder="Small wins, kind moments, things that worked…"' + dis + '>' + esc(rec.well || '') + '</textarea></div>' +
+        '<div class="review-field"><label for="monthRevChange"><span class="rev-num">02</span>What would I change?</label><textarea id="monthRevChange" class="textarea" data-month-review-field="change" rows="3" maxlength="2000" placeholder="What got in the way? What would make next month easier?"' + dis + '>' + esc(rec.change || '') + '</textarea></div>' +
+        '<div class="review-field"><label for="monthRevFocus"><span class="rev-num">03</span>Focus for next month</label><textarea id="monthRevFocus" class="textarea" data-month-review-field="focus" rows="2" maxlength="2000" placeholder="One or two things that matter most."' + dis + '>' + esc(rec.focus || '') + '</textarea></div>' +
+        '<div class="review-foot"><span class="save-hint" id="monthReviewSaveHint">' + (editable ? 'Saved automatically in this browser' : 'Open when the month begins') + '</span></div>' +
+      '</div>' +
+    '</section>';
+
+    const count = monthReviewCount();
+    const side = '<aside class="review-side">' +
+      '<section class="card"><p class="eyebrow">Review habit</p><div class="rp-big"><span id="monthReviewProgressCount">' + count + ' / 12</span></div><p class="rp-caption">months have a few lines of reflection.</p><div class="progress-bar" aria-hidden="true"><span class="progress-fill" id="monthReviewProgressFill" style="width:' + Math.round((count / 12) * 100) + '%"></span></div></section>' +
+      '<section class="card"><p class="eyebrow">Look back</p><h3 class="card-title ms-title">Recent monthly reviews</h3><div class="recent-list" id="recentMonthReviews">' + recentMonthReviewsHtml() + '</div></section>' +
+    '</aside>';
+
+    return '<div class="review-layout">' + reviewCard + side + '</div>';
+  }
+
+  function reviewModeToggle() {
+    const mode = ui.reviewMode === 'month' ? 'month' : 'week';
+    return '<div class="segmented review-mode" role="group" aria-label="Review type">' +
+      '<button type="button" class="seg-btn' + (mode === 'week' ? ' active' : '') + '" data-action="review-mode" data-mode="week" aria-pressed="' + (mode === 'week') + '">' + icon('check', 16) + 'Weekly</button>' +
+      '<button type="button" class="seg-btn' + (mode === 'month' ? ' active' : '') + '" data-action="review-mode" data-mode="month" aria-pressed="' + (mode === 'month') + '">' + icon('calendar', 16) + 'Monthly</button>' +
+    '</div>';
+  }
+
+  function renderReview() {
+    const mode = ui.reviewMode === 'month' ? 'month' : 'week';
+    const head = '<section class="page-head"><div><p class="eyebrow">' + (mode === 'month' ? 'Monthly review' : 'Weekly review') + '</p><h2 class="page-title">' + (mode === 'month' ? 'A wider look back' : 'A quiet look back') + '</h2><p class="page-sub">' + (mode === 'month' ? 'A few minutes at the end of each month to see the bigger picture and choose what comes next. Your words save as you type.' : 'A few minutes each week to notice what worked and choose what comes next. Your words save as you type.') + '</p></div>' + reviewModeToggle() + '</section>';
+    return head + (mode === 'month' ? renderMonthReview() : renderWeekReview());
   }
 
   /* ============================== Settings ============================== */
@@ -1083,6 +1256,7 @@
     const planning = state.settings.planning;
     const dayCount = Object.keys(state.days).length;
     const reviews = reviewCount();
+    const monthReviews = monthReviewCount();
     const themeButton = function (id, label, iconName) {
       return '<button type="button" class="seg-btn' + (theme === id ? ' active' : '') + '" data-action="set-theme" data-theme-choice="' + id + '" aria-pressed="' + (theme === id) + '">' + icon(iconName, 16) + label + '</button>';
     };
@@ -1140,8 +1314,8 @@
 
     const dataCard = '<section class="card" aria-labelledby="setData">' +
       '<p class="eyebrow">Your data</p><h2 class="setting-title" id="setData">A fresh start</h2>' +
-      '<p class="setting-text">' + state.habits.length + ' ' + (state.habits.length === 1 ? 'habit' : 'habits') + ' · ' + dayCount + ' tracked ' + (dayCount === 1 ? 'day' : 'days') + ' · ' + state.goals.length + ' ' + (state.goals.length === 1 ? 'goal' : 'goals') + ' · ' + reviews + ' weekly ' + (reviews === 1 ? 'review' : 'reviews') + '.</p>' +
-      '<div class="danger-row"><p>Erasing removes every habit, day, note, goal, and weekly review from this browser. It cannot be undone. Backup files you already saved are not touched.</p>' +
+      '<p class="setting-text">' + state.habits.length + ' ' + (state.habits.length === 1 ? 'habit' : 'habits') + ' · ' + dayCount + ' tracked ' + (dayCount === 1 ? 'day' : 'days') + ' · ' + state.goals.length + ' ' + (state.goals.length === 1 ? 'goal' : 'goals') + ' · ' + reviews + ' weekly ' + (reviews === 1 ? 'review' : 'reviews') + ' · ' + monthReviews + ' monthly ' + (monthReviews === 1 ? 'review' : 'reviews') + '.</p>' +
+      '<div class="danger-row"><p>Erasing removes every habit, day, note, goal, weekly review, and monthly review from this browser. It cannot be undone. Backup files you already saved are not touched.</p>' +
         '<button type="button" class="btn btn-danger" data-action="reset-data">' + icon('trash', 16) + 'Erase all data</button>' +
       '</div>' +
     '</section>';
@@ -1672,6 +1846,16 @@
     else state.reviews[week] = r;
   }
 
+  function setMonthReviewField(month, field, value) {
+    const val = String(value).slice(0, 2000);
+    const all = state.monthReviews || (state.monthReviews = {});
+    const old = all[month] || { well: '', change: '', focus: '' };
+    const r = { well: old.well || '', change: old.change || '', focus: old.focus || '' };
+    r[field] = val;
+    if (!r.well.trim() && !r.change.trim() && !r.focus.trim()) delete all[month];
+    else all[month] = r;
+  }
+
   function exportBackup() {
     const payload = { app: 'The 2027 Ledger', version: 1, exportedAt: new Date().toISOString(), data: state };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1707,7 +1891,8 @@
       const next = normalizeState(raw);
       const dayCount = Object.keys(next.days).length;
       const revCount = Object.keys(next.reviews).length;
-      const message = 'This backup has ' + plural(next.habits.length, 'habit', 'habits') + ', ' + plural(dayCount, 'tracked day', 'tracked days') + ', ' + plural(next.goals.length, 'goal', 'goals') + ', and ' + plural(revCount, 'weekly review', 'weekly reviews') + '. Loading it replaces all current data in this browser.';
+      const monthRevCount = Object.keys(next.monthReviews || {}).length;
+      const message = 'This backup has ' + plural(next.habits.length, 'habit', 'habits') + ', ' + plural(dayCount, 'tracked day', 'tracked days') + ', ' + plural(next.goals.length, 'goal', 'goals') + ', ' + plural(revCount, 'weekly review', 'weekly reviews') + ', and ' + plural(monthRevCount, 'monthly review', 'monthly reviews') + '. Loading it replaces all current data in this browser.';
       openConfirm({
         title: 'Load this backup?',
         message: message,
@@ -1716,6 +1901,7 @@
           state = next;
           ui.calMonth = defaultCalMonth();
           ui.reviewIdx = defaultReviewIdx();
+          ui.monthReviewIdx = defaultMonthReviewIdx();
           saveState();
           applyTheme();
           renderPage();
@@ -1729,7 +1915,7 @@
   function openResetConfirm() {
     openConfirm({
       title: 'Erase all data?',
-      message: 'This removes every habit, day, note, goal, and weekly review from this browser. It cannot be undone. Backup files you already saved are not touched.',
+      message: 'This removes every habit, day, note, goal, weekly review, and monthly review from this browser. It cannot be undone. Backup files you already saved are not touched.',
       confirmLabel: 'Erase everything',
       danger: true,
       onConfirm: function () {
@@ -1738,6 +1924,7 @@
         state.settings.theme = keepTheme;
         ui.calMonth = defaultCalMonth();
         ui.reviewIdx = defaultReviewIdx();
+        ui.monthReviewIdx = defaultMonthReviewIdx();
         ui.tab = 'overview';
         try { history.replaceState(null, '', '#overview'); } catch (e) {}
         saveState();
@@ -1872,6 +2059,23 @@
         renderPage();
         window.scrollTo(0, 0);
         break;
+      case 'review-mode':
+        ui.reviewMode = el.dataset.mode === 'month' ? 'month' : 'week';
+        renderPage();
+        break;
+      case 'month-review-prev':
+        ui.monthReviewIdx = Math.max(0, ui.monthReviewIdx - 1);
+        renderPage();
+        break;
+      case 'month-review-next':
+        ui.monthReviewIdx = Math.min(11, ui.monthReviewIdx + 1);
+        renderPage();
+        break;
+      case 'open-review-month':
+        ui.monthReviewIdx = clamp(Math.round(Number(el.dataset.idx) || 0), 0, 11);
+        renderPage();
+        window.scrollTo(0, 0);
+        break;
       case 'set-theme':
         setTheme(el.dataset.themeChoice);
         break;
@@ -1936,6 +2140,17 @@
       return;
     }
 
+    if (t.dataset && t.dataset.monthReviewField) {
+      const idx = clamp(Math.round(ui.monthReviewIdx), 0, 11);
+      const month = MONTH_KEYS[idx];
+      if (!month) return;
+      setMonthReviewField(month, t.dataset.monthReviewField, t.value);
+      saveState();
+      markMonthReviewSaved();
+      updateMonthReviewSidebar();
+      return;
+    }
+
     if (t.classList && t.classList.contains('goal-slider') && t.dataset.goalId) {
       const goal = state.goals.find(function (g) { return g.id === t.dataset.goalId; });
       if (!goal) return;
@@ -1957,6 +2172,10 @@
     const t = e.target;
     if (t && t.id === 'reviewWeekSelect') {
       ui.reviewIdx = clamp(Math.round(Number(t.value) || 0), 0, 52);
+      renderPage();
+    }
+    if (t && t.id === 'monthReviewSelect') {
+      ui.monthReviewIdx = clamp(Math.round(Number(t.value) || 0), 0, 11);
       renderPage();
     }
   });

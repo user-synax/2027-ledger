@@ -6,7 +6,7 @@
 
 **A quiet, private tracker for 2027.**
 
-Habits, mood, notes, goals, and weekly reviews — all in one calm place.
+Habits, mood, notes, goals, weekly reviews, and monthly reviews — all in one calm place.
 
 [![Open the app](https://img.shields.io/badge/open_the_app-now-173f34?style=for-the-badge)](https://user-synax.github.io/2027-ledger/)
 [![Offline ready](https://img.shields.io/badge/offline-ready-173f34?style=for-the-badge)](#install-as-an-app)
@@ -57,14 +57,14 @@ No Python. No build step. No terminal.
 
 After install, the app opens in its own window and works offline.
 
-## 🧭 A look inside the app
+## 🧭 A look inside
 
 | Section | What it does |
 | --- | --- |
 | **Overview** | A full-year heatmap, today's habits, mood, note, streaks, and year stats. |
 | **Calendar** | A month-by-month calendar with notes listed beside it. |
 | **Goals** | A short list of big aims for 2027, each with a progress slider. |
-| **Review** | A weekly review page that saves as you type. |
+| **Review** | Weekly and monthly review pages that save as you type. |
 | **Settings** | Light, dark, or automatic theme; planning mode; backup and restore; install; erase data. |
 
 ### Small details that matter
@@ -73,6 +73,7 @@ After install, the app opens in its own window and works offline.
 - **Mood and notes:** Click any day in the heatmap or calendar to open it.
 - **Streaks:** Current and best streaks, plus perfect days and a month-by-month view.
 - **Weeks:** Monday to Sunday, clipped to 2027. Week 1 is 1–3 January; week 53 is 27–31 December.
+- **Weekly and monthly reviews:** Use the **Weekly / Monthly** switch at the top of Review. Future weeks and months stay locked until they arrive.
 - **Planning mode:** Fill future days ahead, backfill a missed day, or test the app. Streaks and year stats only count days up to today.
 
 ## 🔒 Your data stays yours
@@ -107,7 +108,7 @@ Tested in a Chrome-based browser with a simulated date in March 2027:
 
 - Habit ticks, the day editor, mood, and notes
 - Streaks, heatmap, calendar, and year stats
-- Planning mode and weekly reviews
+- Planning mode, weekly reviews, and monthly reviews
 - Goals, theme switching, backup and restore
 - The offline files and the install card
 
